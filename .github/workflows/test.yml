@@ -1,0 +1,19 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: oo-formatcheck tests
+        run: cd tools/oo-formatcheck && python -m unittest discover -s tests
+      - name: learning-loop tests
+        run: cd tools/learning-loop && python -m unittest discover -s tests
+      - name: synthetic run (must exit normally)
+        run: bash examples/synthetic-run/run.sh

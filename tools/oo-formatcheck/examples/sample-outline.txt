@@ -1,0 +1,9 @@
+# Synthetic example for oo-formatcheck (not live course text)
+
+Introduction
+	What this lesson is for
+	How the hour is structured
+Practice
+	a) Clap the pulse
+	Say first the name of the interval, second the direction, third a sung example
+	Listen again

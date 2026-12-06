@@ -1,0 +1,45 @@
+== 1. Author bot hands over a module; the checker runs on the copy ==
+Datei: ../../examples/synthetic-run/module.txt
+Format: eingerückter Text
+Ebene-2-Überschriften (3):
+  - Course: Intro to Chord Progressions › Warm-up
+  - Course: Intro to Chord Progressions › Cadences
+  - Course: Intro to Chord Progressions › This section explains in a full sentence why the tonic is the most important chord of the key.
+Hinweise (3):
+  1. Buchstabenpräfix  Ebene 3, Zeile 5  Course: Intro to Chord Progressions › Cadences
+     a) Authentic cadence
+     Überflüssiges Buchstabenpräfix „a)“ am Zeilenanfang. Die Gliederung trägt die Aufzählung schon; das Präfix ist nur ein Hinweis zum Korrekturlesen.
+  2. Buchstabenpräfix  Ebene 3, Zeile 6  Course: Intro to Chord Progressions › Cadences
+     b) Plagal cadence
+     Überflüssiges Buchstabenpräfix „b)“ am Zeilenanfang. Die Gliederung trägt die Aufzählung schon; das Präfix ist nur ein Hinweis zum Korrekturlesen.
+  3. Überschrift als Satz  Ebene 2, Zeile 8  Course: Intro to Chord Progressions
+     This section explains in a full sentence why the tonic is the most important chord of the key.
+     Überschrift endet mit einem Satzzeichen: wirkt wie ein ganzer Erklärungssatz. Korrektur 02.12.: zusammenfassende, kurze Überschrift, Details in die Unterpunkte.
+exit code: 1
+
+== 2. Status of the shared checklist: heading-sentence was corrected twice ==
+category                      n  state    check
+enum-in-sentence              1  WATCH    -
+heading-sentence              2  PROPOSE  -
+letter-prefix                 2  CHECKED  buchstaben_prefix
+structure-merge               0  WATCH    -
+exit code: 3 (3 = a check should be written)
+
+== 3. Promotion is refused while no test exists for the check ==
+refused: check id 'no_such_check' not found in tests (tools/oo-formatcheck/tests). Write the test first.
+exit code: 4
+
+== 4. With the real check and its test, the promotion is recorded ==
+promoted: #heading-sentence -> ueberschrift_satz
+exit code: 0
+
+== 5. What the reviewer must read before its next run ==
+# Read before your next run (reviewer)
+## Run these checks (deterministic, already tested)
+- ueberschrift_satz  (from #heading-sentence)
+- buchstaben_prefix  (from #letter-prefix)
+## Still only a reading duty (not automated yet)
+- #enum-in-sentence [WATCH] last: "Lists, not sentences, please."
+- #structure-merge [WATCH] last: "Suggest merging units 2 and 3"
+## Rejected findings: do not repeat
+- #structure-merge: "Suggest merging units 2 and 3" (Teacher keeps them apart on purpose (different audiences))
