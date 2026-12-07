@@ -16,7 +16,7 @@ bash examples/synthetic-run/run.sh
 #        cd tools/learning-loop  && python3 -m unittest discover -s tests
 ```
 
-The walk-through uses invented data only. It shows the checker reporting a letter prefix and a sentence-heading, the shared checklist asking for a permanent check (exit 3), and `learn_loop promote` refusing a check that has no test (exit 4) and accepting one that does.
+The walk-through uses invented data only. It shows the checker reporting a letter prefix and a sentence-heading on indented text and on a Markdown outline (`examples/synthetic-run/module.md`), the shared checklist asking for a permanent check (exit 3), and `learn_loop promote` refusing a check that has no test (exit 4) and accepting one that does.
 
 ## Why this exists
 
@@ -46,7 +46,7 @@ Where each of the current checks came from: [`docs/provenance.md`](docs/provenan
 
 | Tool | Role |
 | --- | --- |
-| [`oo-formatcheck`](tools/oo-formatcheck/README.md) | Read-only linter for OmniOutliner, OPML, or indented text. Source and tests are in this repo. Exit 0 / 1 / 2. |
+| [`oo-formatcheck`](tools/oo-formatcheck/README.md) | Read-only linter for OmniOutliner, OPML, indented text, or Markdown. Hints and CLI help are English; check ids are unchanged. Source and tests are in this repo. Exit 0 / 1 / 2. |
 | [`learning-loop`](tools/learning-loop/README.md) | Turns a repeated correction into a permanent check; refuses a promotion with no test. |
 | [`oo-schreiben`](tools/oo-schreiben/README.md) | Public contract only: applies an approved JSON change list to an open outline, backup first, abort if old text does not match. The live tool stays on the teacher's machine. |
 | Citation check | Public contract only: a source (session, slide, page) is named only if it is in a local index. The live index is private. |
@@ -56,14 +56,14 @@ Where each of the current checks came from: [`docs/provenance.md`](docs/provenan
 Dates the maintainer has set:
 
 - **11 December 2026** — public repo, synthetic run, tests and CI (v0.1).
-- **21 December 2026** — English check messages, Markdown input, three anonymized real runs (v0.2).
+- **21 December 2026** — English check messages and Markdown input are in this tree. Three anonymized real runs are still open (v0.2).
 - **4 January 2027** — teach-loop as a copyable template, five-step setup (v1.0). Details in [`ROADMAP.md`](ROADMAP.md).
 
 The longer aim is a complete university workflow built with Grok Bot: developing teaching materials, creating assignments and wikis for students, operating Moodle, and reviewing submitted work. **teach-loop is the first piece and already in use.** The later steps are planned, not shipped; this repository does not operate a learning platform or grade students.
 
 ## Honest limits
 
-Check messages are still in German (English output is due 21 December). Two checks (`stil_praefix`, `--fundstellen`) do not yet have their own tests. The public examples use indented text, not a live `.ooutline` file. One teacher uses the live system.
+Check messages and CLI help are in English. Check ids are unchanged, so older checklists still match. Two checks (`stil_praefix`, `--fundstellen`) do not yet have their own tests. The public examples use indented text and Markdown, not a live `.ooutline` file. One teacher uses the live system.
 
 No metrics are claimed beyond that. Nearby jobs (term planning, the learning platform, filing) belong to other single-job bots; see [`context/bot-team.md`](context/bot-team.md).
 

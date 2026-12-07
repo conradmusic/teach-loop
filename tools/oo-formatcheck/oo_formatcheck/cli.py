@@ -1,4 +1,4 @@
-"""Kommandozeile. Exit 0: keine Hinweise, 1: Hinweise, 2: Eingabefehler."""
+"""Command line. Exit 0: no hints, 1: hints, 2: bad input."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from oo_formatcheck.fundstellen import Fundstelle, suche
+from oo_formatcheck.labels import CHECK_LABELS as _LABEL
 from oo_formatcheck.lesen import Eingabefehler, lade
 from oo_formatcheck.modell import Befund, Pruefung, Ueberschrift
 from oo_formatcheck.pruefen import pruefen
@@ -16,68 +17,60 @@ _FORMAT_NAME = {
     "ooutline": "OmniOutliner (.ooutline)",
     "contents.xml": "contents.xml",
     "opml": "OPML",
-    "text": "eingerückter Text",
+    "text": "indented text",
+    "markdown": "Markdown",
 }
 
-_LABEL = {
-    "buchstaben_prefix": "Buchstabenpräfix",
-    "lose_klammer": "Lose Klammer",
-    "satz_aufzaehlung": "Aufzählung im Satz",
-    "stil_praefix": "Stil-Präfix",
-    "gleiche_bloecke": "Gleichartige Blöcke",
-    "beispiel_reihenfolge": "Beispiel: Reihenfolge/Format",
-    "ueberschrift_satz": "Überschrift als Satz",
-    "satz_vor_liste": "Satz neben Liste",
-    "satz_semikolon": "Aufzählung mit Semikolon",
-}
-
-_QUELLE = {"zeile": "Zeile", "notiz": "Notiz", "bild": "Bild"}
+_QUELLE = {"zeile": "line", "notiz": "note", "bild": "figure"}
 
 
 def baue_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oo_formatcheck",
         description=(
-            "Liest ein OmniOutliner-Unterrichtsdokument und gibt Hinweise "
-            "zum Korrekturlesen. Die Datei wird nicht verändert."
+            "Reads a course outline and prints proofreading hints. "
+            "The file is not changed."
         ),
         epilog=(
-            "Exit-Codes der Formatprüfung: 0 keine Hinweise, 1 Hinweise, 2 Eingabefehler. "
-            "Ebene-2-Überschriften zählen dabei nicht als Hinweis. "
-            "Fundstellen: 0 nichts gefunden, 1 mindestens eine Fundstelle, 2 Eingabefehler. "
-            "Die Datei wird nie verändert."
+            "Format-check exit codes: 0 no hints, 1 hints, 2 bad input. "
+            "Level-2 headings are listed and are not hints. "
+            "Term search: 0 nothing found, 1 at least one hit, 2 bad input. "
+            "The file is never changed."
         ),
     )
     parser.add_argument(
         "datei",
-        help="Pfad zu .ooutline, contents.xml, OPML oder eingerücktem Text",
+        metavar="FILE",
+        help="Path to .ooutline, contents.xml, OPML, indented text, or Markdown (.md)",
     )
     parser.add_argument(
         "--abschnitt",
+        metavar="SECTION",
         help=(
-            "Nur diesen Abschnitt prüfen. Ein Teil des Titels genügt, auch in "
-            "einer anderen Textspalte oder in der Notiz. Großschreibung ist egal. "
-            "Aufgeführt werden dann die direkten Unterpunkte."
+            "Check only this section. A fragment of the title is enough, including "
+            "another text column or the note. Case does not matter. "
+            "Direct children are then listed. Works for Markdown headings too."
         ),
     )
     parser.add_argument(
         "--abschnitt-id",
-        help="Nur die Zeile mit dieser OmniOutliner-ID und ihre Unterpunkte.",
+        metavar="ID",
+        help="Only the row with this OmniOutliner id and its children.",
     )
     parser.add_argument(
         "--fundstellen",
         nargs="+",
-        metavar="BEGRIFF",
+        metavar="TERM",
         help=(
-            "Statt der Formatprüfung alle Fundstellen dieser Begriffe listen: "
-            "Zeilentext, Notizen und Bildbeschriftungen. Großschreibung ist egal, "
-            "der Begriff darf am Wortanfang stehen (entschleunig trifft entschleunigt)."
+            "Instead of the format check, list every hit for these terms: "
+            "line text, notes, and figure captions. Case does not matter; "
+            "the term may match the start of a word."
         ),
     )
     parser.add_argument(
         "--json",
         action="store_true",
-        help="Ergebnis als JSON auf der Standardausgabe",
+        help="Print the result as JSON on standard output",
     )
     return parser
 
@@ -127,28 +120,28 @@ def main(argv: list[str] | None = None) -> int:
 
 def formatiere(nutzlast: dict, ergebnis: Pruefung) -> str:
     zeilen = [
-        f"Datei: {nutzlast['datei']}",
+        f"File: {nutzlast['datei']}",
         f"Format: {_FORMAT_NAME.get(nutzlast['format'], nutzlast['format'])}",
     ]
     if nutzlast["abschnitt"]:
-        zeilen.append(f"Abschnitt: {nutzlast['abschnitt']}")
+        zeilen.append(f"Section: {nutzlast['abschnitt']}")
     if nutzlast.get("abschnitt_id"):
-        zeilen.append(f"Abschnitt-ID: {nutzlast['abschnitt_id']}")
-    zeilen.append(f"Ebene-2-Überschriften ({len(ergebnis.ebene2)}):")
+        zeilen.append(f"Section ID: {nutzlast['abschnitt_id']}")
+    zeilen.append(f"Level-2 headings ({len(ergebnis.ebene2)}):")
     if ergebnis.ebene2:
         for kopf in ergebnis.ebene2:
             zeilen.append(f"  - {_ort(kopf.pfad, kopf.text)}")
     else:
-        zeilen.append("  (keine)")
-    zeilen.append(f"Hinweise ({len(ergebnis.befunde)}):")
+        zeilen.append("  (none)")
+    zeilen.append(f"Hints ({len(ergebnis.befunde)}):")
     if not ergebnis.befunde:
-        zeilen.append("  Keine Hinweise.")
+        zeilen.append("  No hints.")
     else:
         for nummer, befund in enumerate(ergebnis.befunde, start=1):
             label = _LABEL.get(befund.pruefung, befund.pruefung)
-            extra = f", Zeile {befund.zeile}" if befund.zeile else ""
+            extra = f", line {befund.zeile}" if befund.zeile else ""
             zeilen.append(
-                f"  {nummer}. {label}  Ebene {befund.ebene}{extra}  {_ort(befund.pfad)}"
+                f"  {nummer}. {label}  level {befund.ebene}{extra}  {_ort(befund.pfad)}"
             )
             zeilen.append(f"     {befund.text}")
             zeilen.append(f"     {befund.hinweis}")
@@ -157,25 +150,25 @@ def formatiere(nutzlast: dict, ergebnis: Pruefung) -> str:
 
 def formatiere_fundstellen(nutzlast: dict, funde: tuple[Fundstelle, ...]) -> str:
     zeilen = [
-        f"Datei: {nutzlast['datei']}",
+        f"File: {nutzlast['datei']}",
         f"Format: {_FORMAT_NAME.get(nutzlast['format'], nutzlast['format'])}",
     ]
     if nutzlast["abschnitt"]:
-        zeilen.append(f"Abschnitt: {nutzlast['abschnitt']}")
+        zeilen.append(f"Section: {nutzlast['abschnitt']}")
     if nutzlast.get("abschnitt_id"):
-        zeilen.append(f"Abschnitt-ID: {nutzlast['abschnitt_id']}")
-    zeilen.append("Begriffe: " + ", ".join(nutzlast["begriffe"]))
-    zeilen.append(f"Fundstellen ({len(funde)}):")
+        zeilen.append(f"Section ID: {nutzlast['abschnitt_id']}")
+    zeilen.append("Terms: " + ", ".join(nutzlast["begriffe"]))
+    zeilen.append(f"Hits ({len(funde)}):")
     if not funde:
-        zeilen.append("  Keine Fundstellen.")
+        zeilen.append("  No hits.")
     else:
         for nummer, fund in enumerate(funde, start=1):
             quelle = _QUELLE.get(fund.quelle, fund.quelle)
-            extra = f", Zeile {fund.zeile}" if fund.zeile else ""
+            extra = f", line {fund.zeile}" if fund.zeile else ""
             kennung = f"  {fund.kennung}" if fund.kennung else ""
             zeilen.append(
                 f"  {nummer}. {fund.begriff}  {quelle}  "
-                f"Ebene {fund.ebene}{extra}  {_ort(fund.pfad)}{kennung}"
+                f"level {fund.ebene}{extra}  {_ort(fund.pfad)}{kennung}"
             )
             zeilen.append(f"     {fund.kontext}")
     return "\n".join(zeilen) + "\n"
@@ -261,7 +254,7 @@ def _ort(pfad: tuple[str, ...], eigener: str | None = None) -> str:
     teile = list(pfad)
     if eigener:
         teile.append(eigener)
-    return " › ".join(teile) if teile else "(Anfang)"
+    return " › ".join(teile) if teile else "(start)"
 
 
 def _utf8(strom: object) -> None:

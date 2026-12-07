@@ -1,4 +1,4 @@
-"""Nur-Lese-Formatprüfung für OmniOutliner-Unterrichtsdokumente."""
+"""Read-only format check for course outlines (OmniOutliner, OPML, text, Markdown)."""
 
 from oo_formatcheck.lesen import Eingabefehler, lade, lade_bytes
 from oo_formatcheck.pruefen import pruefen

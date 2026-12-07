@@ -1,11 +1,11 @@
-"""Angezeigtes Nummernpräfix aus Dokument-, Ebenen- und Zeilenstil.
+"""Numbering prefix taken from the document, level, and row styles.
 
-Die Schlüssel stehen so in der OmniOutliner-Schnittstelle:
-heading-type, heading-prefix, heading-suffix, heading-lowercase,
-jeweils mit der Gruppe com.omnigroup.OmniOutliner.
+The OmniOutliner keys are heading-type, heading-prefix, heading-suffix,
+and heading-lowercase, each in the group com.omnigroup.OmniOutliner.
 
-Ebenenstile werden gelesen, wenn ein benannter Stil „Ebene N“ oder
-„Level N“ heißt. Der Zeilenstil überschreibt den Ebenenstil.
+A level style is read when a named style is called "Ebene N" or
+"Level N" (the German name stays, because that is how the file stores it).
+The row style overrides the level style.
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ def overlay_aus_item(item: ET.Element, benannt: dict[str, dict[str, str]]) -> di
 
 
 def praefix_fuer(umgebung: StilUmgebung, ebene: int, overlay: dict[str, str]) -> str | None:
-    """Beispielpräfix wie „a)“ oder „1)“, wenn der Stil eine Klammer zeigt."""
+    """A sample prefix such as \"a)\" or \"1)\" when the style shows a bracket."""
     werte = dict(umgebung.basis)
     werte.update(umgebung.ebenen.get(ebene, {}))
     werte.update(overlay)

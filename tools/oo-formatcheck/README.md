@@ -8,6 +8,7 @@ The source of the checker is in this folder (`oo_formatcheck/`). Python 3.11 or 
 
 ```bash
 python3 -m oo_formatcheck path/to/file.ooutline
+python3 -m oo_formatcheck path/to/outline.md
 python3 -m oo_formatcheck path/to/file.ooutline --abschnitt "Introduction"
 python3 -m oo_formatcheck path/to/copy.xml --abschnitt-id LINE_ID
 python3 -m oo_formatcheck path/to/file.ooutline --json
@@ -28,6 +29,7 @@ python3 -m oo_formatcheck path/to/file.ooutline --fundstellen TERM [TERM ...]
 | `contents.xml` | OmniOutliner XML |
 | OPML | XML, root `opml` |
 | Indented text | UTF-8, tabs or a consistent run of spaces per level |
+| Markdown (`.md`) | Extension. `#` / `##` / `###` are heading levels; `-`, `*`, and `1.` lists follow the indent |
 
 Checks run on the outline-column text. Other columns and notes are used to find a section. Level-2 headings are always listed so the section is visible; they are not hints and do not affect the exit code.
 

@@ -1,16 +1,19 @@
-"""Strukturprüfungen für Unterrichtsdokumente (nur Hinweise, ändern nie etwas).
+"""Structure checks for course outlines (hints only; the file is never changed).
 
-Entstanden aus wiederholten Formatierungs-Korrekturen der Lehrkraft (Stand 04.12.2026):
+These grew out of repeated formatting corrections (as of 4 Dec 2026):
 
-* ``beispiel_reihenfolge``: Beispielblöcke mit Grafik, Hörbeispiel und Taktzeilen
-  (25.11. und 30.11.: gleichartige Beispielblöcke): erst Grafik,
-  dann Hörbeispiel, dann Taktzeilen, in gleichartigen Blöcken gleich eingerückt
-  und gleich beschriftet.
-* ``ueberschrift_satz``: Überschrift als ganzer Erklärungssatz (23.11., 02.12.).
-* ``satz_vor_liste``: ein Satz steht gleichrangig neben einer Liste und hängt
-  „unzusammenhängend“ davor oder dahinter (03.12., 04.12.).
-* ``satz_semikolon``: Aufzählung mit Semikolons in einer Zeile (23.11.:
-  „Lieber eine Liste mit Unterpunkten anstelle einer Auflistung in Satzform“).
+* ``beispiel_reihenfolge``: example blocks with a figure, an audio example,
+  and bar lines (25 Nov and 30 Nov: similar example blocks). Figure first,
+  then the audio example, then the bar lines, indented and labelled the
+  same way in similar blocks.
+* ``ueberschrift_satz``: a heading that is a full explanatory sentence (23 Nov, 2 Dec).
+* ``satz_vor_liste``: a sentence sits at the same level as a list and hangs
+  unconnected before or after it (3 Dec, 4 Dec).
+* ``satz_semikolon``: a semicolon series in one row (23 Nov:
+  "prefer a list of child rows instead of a list written as a sentence").
+
+Hint text is English. Matching still looks for German teaching words
+(Hörbeispiel, Grafik, Takt, and so on). Check ids are unchanged.
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ _TAKT_STIL = re.compile(
     r"^\s*(?P<wort>T\.|Takte|Takt|T)\s*(?P<von>\d+)(?:\s*(?P<strich>[–—-])\s*\d+)?(?P<dp>\s*:)?"
 )
 _RANG = {"G": 0, "H": 1, "T": 2}
-_NAME = {"G": "Grafik", "H": "Hörbeispiel", "T": "Taktzeilen"}
+_NAME = {"G": "graphic", "H": "audio example", "T": "bar lines"}
 
 # Überschrift: Zeile mit Unterpunkten auf Ebene 2 oder 3.
 _UEBERSCHRIFT_EBENEN = (2, 3)
@@ -159,13 +162,15 @@ def _reihenfolge_im_block(
     ]
     if not falsch:
         return []
-    teile = ", ".join(f"{_NAME[rechts]} vor {_NAME[links]}" for links, rechts in falsch)
+    teile = ", ".join(
+        f"{_NAME[rechts]} before {_NAME[links]}" for links, rechts in falsch
+    )
     return [
         _befund(
             zeilen[index],
             "beispiel_reihenfolge",
-            f"Im Beispielblock steht {teile}. Vorbild: erst Grafik, dann "
-            "Hörbeispiel, dann Taktzeilen (25.11., 30.11.).",
+            f"In the example block, {teile}. Model: graphic first, then "
+            "the audio example, then the bar lines (25 Nov, 30 Nov).",
         )
     ]
 
@@ -233,10 +238,9 @@ def _ebenen_der_medien(
                     _befund(
                         zeilen[index],
                         "beispiel_reihenfolge",
-                        f"{_NAME[art]} steht hier {tiefe} Ebene(n) unter dem "
-                        f"Beispielkopf, bei gleichartigen Beispielen daneben "
-                        f"meist {haeufig}. Ähnliche Beispiele sollen gleich "
-                        "aufgebaut sein (Korrektur 25.11.).",
+                        f"{_NAME[art]} is {tiefe} level(s) under the example heading here; "
+                        f"in similar examples beside it, usually {haeufig}. Similar "
+                        "examples should be built the same way (correction 25 Nov).",
                     )
                 )
     return befunde
@@ -276,9 +280,10 @@ def _takt_schreibweise(
                 _befund(
                     zeilen[index],
                     "beispiel_reihenfolge",
-                    f"Taktzeilen schreiben sich hier „{wort}{'' if dp else ' …'}"
-                    f"{':' if dp else ''}“, in den gleichartigen Beispielen daneben "
-                    f"„{haeufig[0]}{':' if haeufig[2] else ''}“. Zeilenformat angleichen.",
+                    f"Bar lines are written \"{wort}{'' if dp else ' …'}"
+                    f"{':' if dp else ''}\" here, and "
+                    f"\"{haeufig[0]}{':' if haeufig[2] else ''}\" in the similar "
+                    "examples beside it. Align the line format.",
                 )
             )
     return befunde
@@ -308,19 +313,19 @@ def _ueberschrift_satz(
         woerter = _woerter(text)
         grund = None
         if text.endswith((".", "!")) and len(woerter) >= 4:
-            grund = "endet mit einem Satzzeichen"
+            grund = "ends with a sentence mark"
         elif len(woerter) > _UEBERSCHRIFT_MAX_WOERTER:
-            grund = f"hat {len(woerter)} Wörter"
+            grund = f"has {len(woerter)} words"
         elif text.endswith("?") and len(woerter) > _FRAGE_OK_WOERTER + 3:
-            grund = f"ist eine lange Frage ({len(woerter)} Wörter)"
+            grund = f"is a long question ({len(woerter)} words)"
         if grund:
             befunde.append(
                 _befund(
                     zeile,
                     "ueberschrift_satz",
-                    f"Überschrift {grund}: wirkt wie ein ganzer Erklärungssatz. "
-                    "Korrektur 02.12.: zusammenfassende, kurze Überschrift, Details in "
-                    "die Unterpunkte.",
+                    f"Heading {grund}: it reads like a full explanatory sentence. "
+                    "Correction 2 Dec: a short summarizing heading, with the detail "
+                    "in the child rows.",
                 )
             )
     return befunde
@@ -378,7 +383,7 @@ def _satz_vor_liste(
             while ende + 1 < len(geschwister) and muster[ende + 1] == muster[position]:
                 ende += 1
             if ende - position + 1 >= _LISTE_MIN:
-                for nachbar, richtung in ((position - 1, "vor"), (ende + 1, "hinter")):
+                for nachbar, richtung in ((position - 1, "before"), (ende + 1, "after")):
                     if not 0 <= nachbar < len(geschwister):
                         continue
                     kandidat = geschwister[nachbar]
@@ -394,11 +399,11 @@ def _satz_vor_liste(
                             _befund(
                                 zeilen[kandidat],
                                 "satz_vor_liste",
-                                f"Ein Satz steht gleichrangig {richtung} einer Liste "
-                                f"({ende - position + 1} Zeilen im Muster "
-                                f"„{muster[position]}“). Prüfen: als Einleitung oder "
-                                "Überschrift der Liste eine Ebene höher, als Unterpunkt "
-                                "oder mit der Liste verbunden (Korrektur 03.12./04.12.).",
+                                f"A sentence sits at the same level {richtung} a list "
+                                f"({ende - position + 1} rows in the pattern "
+                                f"\"{muster[position]}\"). Check: make it an introduction "
+                                "or the list heading one level up, a child row, or tie it "
+                                "to the list (correction 3 Dec / 4 Dec).",
                             )
                         )
             position = ende + 1
@@ -421,9 +426,9 @@ def _satz_semikolon(zeilen: list[Zeile], kinder: list[list[int]]) -> list[Befund
                     _befund(
                         zeile,
                         "satz_semikolon",
-                        "Aufzählung mit Semikolons steht in einer Zeile. Lieber eine "
-                        "Liste mit Unterpunkten statt einer Auflistung in Satzform "
-                        "(Korrektur 23.11.).",
+                        "A semicolon list sits in one row. Prefer a list of child rows "
+                        "instead of a list written as a sentence "
+                        "(correction 23 Nov).",
                     )
                 )
                 break

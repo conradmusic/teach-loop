@@ -15,3 +15,5 @@ echo; echo "== 4. With the real check and its test, the promotion is recorded ==
 $LL promote "$work/CHECKLIST.md" --category heading-sentence --check ueberschrift_satz --date 2026-03-19; echo "exit code: $?"
 echo; echo "== 5. What the reviewer must read before its next run =="
 $LL digest "$work/CHECKLIST.md" --for reviewer
+echo; echo "== 6. The same findings on an invented Markdown outline =="
+( cd tools/oo-formatcheck && python3 -m oo_formatcheck ../../examples/synthetic-run/module.md ); echo "exit code: $?"
