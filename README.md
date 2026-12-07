@@ -20,7 +20,7 @@ The walk-through uses invented data only. It shows the checker reporting a lette
 
 ## Why this exists
 
-I head the music department at EBTC, a private adult-education school in Germany (1,087 enrolled students; about 150 in music in 2026). teach-loop is the first step toward running the department's workflow through Grok Bot (materials, assignments, wikis, Moodle, reviewing work) and, if that test succeeds, the whole school.
+I head the music department at a private adult-education school in Germany (1,087 enrolled students; about 150 in music in 2026). teach-loop is the first step toward running the department's workflow through Grok Bot (materials, assignments, wikis, Moodle, reviewing work) and, if that test succeeds, the whole school.
 
 ## The idea
 
