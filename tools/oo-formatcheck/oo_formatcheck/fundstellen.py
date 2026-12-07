@@ -1,6 +1,6 @@
-"""Fundstellen eines Begriffs in Zeilentext, Notiz und Bildbeschriftung.
+"""Hits for a term in line text, notes, and figure captions.
 
-Die Datei wird nicht verändert. Ein Treffer ist ein Bericht, keine Korrektur.
+The file is not changed. A hit is a report, not a correction.
 """
 
 from __future__ import annotations
@@ -58,12 +58,12 @@ def suche(
 
 def _begriffe(begriffe: list[str]) -> list[str]:
     if not begriffe:
-        raise Eingabefehler("Mindestens ein Suchbegriff ist nötig.")
+        raise Eingabefehler("At least one search term is required.")
     bereinigt = []
     for begriff in begriffe:
         text = " ".join(begriff.split())
         if not text:
-            raise Eingabefehler("Ein Suchbegriff ist leer.")
+            raise Eingabefehler("A search term is empty.")
         bereinigt.append(text)
     return bereinigt
 

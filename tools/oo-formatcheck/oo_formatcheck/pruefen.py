@@ -1,4 +1,9 @@
-"""Prüfungen. Jeder Befund ist ein Hinweis zum Korrekturlesen, keine Korrektur."""
+"""Checks. Each finding is a proofreading hint, not a correction.
+
+The hint text is English. The patterns that look at teaching text stay
+German (letter prefixes, erstens/zweitens, month names, and so on).
+Check ids are unchanged.
+"""
 
 from __future__ import annotations
 
@@ -52,8 +57,8 @@ _ORDINAL = re.compile(
 _PRAEFIX = re.compile(r"^([A-Za-z])\)(?:\s|$)")
 
 _SATZ_ENDE = (
-    " Lange Aufzählung in einem Satz. Prüfen, ob jede Stelle eine eigene "
-    "Zeile der Gliederung werden soll."
+    " Long list inside one sentence. Check whether each item should become "
+    "its own outline row."
 )
 
 
@@ -84,9 +89,9 @@ def pruefen(
                     zeile,
                     "stil_praefix",
                     (
-                        f"Der Ebenen- oder Zeilenstil zeigt „{zeile.stil_praefix}“ "
-                        "vor dieser Zeile. Unnötige Präfixe wie „a)“ und „)“ sollen "
-                        "auf Keine Nummerierung stehen."
+                        f"The level or row style shows \"{zeile.stil_praefix}\" "
+                        "in front of this row. Unnecessary prefixes such as \"a)\" and \")\" "
+                        "should be set to no numbering."
                     ),
                     einzeilig(zeile.text),
                 )
@@ -117,19 +122,19 @@ def _auswahl(
     if abschnitt_id is not None:
         ziel_id = abschnitt_id.strip()
         if not ziel_id:
-            raise Eingabefehler("Die Zeilen-ID ist leer.")
+            raise Eingabefehler("The row id is empty.")
         spannen = _spannen_fuer(zeilen, lambda zeile: zeile.kennung == ziel_id)
         if not spannen:
-            raise Eingabefehler(f"Zeile nicht gefunden: {abschnitt_id}")
+            raise Eingabefehler(f"Row not found: {abschnitt_id}")
         return _aus_spannen(zeilen, spannen)
     if abschnitt is None:
         return zeilen, [zeile for zeile in zeilen if zeile.ebene == 2]
     ziel = norm(abschnitt)
     if not ziel:
-        raise Eingabefehler("Der Abschnittsname ist leer.")
+        raise Eingabefehler("The section name is empty.")
     spannen = _spannen_fuer(zeilen, lambda zeile: _passt(zeile, ziel))
     if not spannen:
-        raise Eingabefehler(f"Abschnitt nicht gefunden: {abschnitt}")
+        raise Eingabefehler(f"Section not found: {abschnitt}")
     return _aus_spannen(zeilen, spannen)
 
 
@@ -206,17 +211,17 @@ def _pruefe_zeile(inhalt: str, kinder: int) -> list[tuple[str, str]]:
         funde.append(
             (
                 "buchstaben_prefix",
-                f"Überflüssiges Buchstabenpräfix „{buchstabe})“ am Zeilenanfang. "
-                "Die Gliederung trägt die Aufzählung schon; das Präfix ist nur "
-                "ein Hinweis zum Korrekturlesen.",
+                f"Unnecessary letter prefix \"{buchstabe})\" at the start of the line. "
+                "The outline already carries the list; the prefix is only "
+                "a proofreading hint.",
             )
         )
     elif inhalt.startswith(")"):
         funde.append(
             (
                 "lose_klammer",
-                "Schließende Klammer „)“ am Zeilenanfang. "
-                "Prüfen, ob hier ein Satzanfang fehlt.",
+                "Closing bracket \")\" at the start of the line. "
+                "Check whether a sentence start is missing here.",
             )
         )
     if kinder <= 1:
@@ -230,21 +235,21 @@ def _satz_hinweise(inhalt: str) -> list[tuple[str, str]]:
         hinweise.append(
             (
                 "satz_aufzaehlung",
-                "Buchstaben a), b), c) stehen in einem Satz." + _SATZ_ENDE,
+                "Letters a), b), c) appear inside one sentence." + _SATZ_ENDE,
             )
         )
     if _zahlenfolge(inhalt, _ZAHL_PUNKT):
         hinweise.append(
             (
                 "satz_aufzaehlung",
-                "Nummerierung 1. 2. 3. steht in einem Satz." + _SATZ_ENDE,
+                "Numbering 1. 2. 3. appears inside one sentence." + _SATZ_ENDE,
             )
         )
     if _zahlenfolge(inhalt, _ZAHL_KLAMMER):
         hinweise.append(
             (
                 "satz_aufzaehlung",
-                "Nummerierung mit Klammern 1) 2) 3) steht in einem Satz." + _SATZ_ENDE,
+                "Parenthesized numbering 1) 2) 3) appears inside one sentence." + _SATZ_ENDE,
             )
         )
     mindest_ordinal = 2 if len(inhalt) >= _LANG else _MINDEST
@@ -252,7 +257,7 @@ def _satz_hinweise(inhalt: str) -> list[tuple[str, str]]:
         hinweise.append(
             (
                 "satz_aufzaehlung",
-                "Die Wörter erstens, zweitens, drittens stehen in einem Satz."
+                "The words erstens, zweitens, drittens appear inside one sentence."
                 + _SATZ_ENDE,
             )
         )
@@ -260,7 +265,7 @@ def _satz_hinweise(inhalt: str) -> list[tuple[str, str]]:
         hinweise.append(
             (
                 "satz_aufzaehlung",
-                "Lange Komma-und-Liste in einem Satz." + _SATZ_ENDE,
+                "Long comma-and list inside one sentence." + _SATZ_ENDE,
             )
         )
     return hinweise
@@ -369,9 +374,9 @@ def _gleiche_bloecke(zeilen: list[Zeile]) -> list[Befund]:
                     zeile,
                     "gleiche_bloecke",
                     (
-                        f"Gleichartiges Beispiel „{einzeilig(zeile.text)}“ weicht "
-                        f"in der Gliederung (Ebenen) von „{einzeilig(referenz.text)}“ ab. "
-                        "Der Wortlaut der Unterpunkte zählt nicht."
+                        f"Similar example \"{einzeilig(zeile.text)}\" differs "
+                        f"in outline levels from \"{einzeilig(referenz.text)}\". "
+                        "The wording of the child rows does not count."
                     ),
                     einzeilig(zeile.text),
                 )

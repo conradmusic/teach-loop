@@ -1,6 +1,6 @@
-"""Liest .ooutline, contents.xml, OPML und eingerückten Text.
+"""Reads .ooutline, contents.xml, OPML, indented text, and Markdown.
 
-Die Eingabe wird nur gelesen. Es gibt keinen Schreibpfad.
+Input is only read. There is no write path. ``.md`` is chosen by extension.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from oo_formatcheck.markdown import lese_markdown
 from oo_formatcheck.modell import Dokument, Zeile, einzeilig
 from oo_formatcheck.stil import (
     StilUmgebung,
@@ -23,7 +24,7 @@ from oo_formatcheck.stil import (
 
 
 class Eingabefehler(Exception):
-    """Die Datei kann nicht geprüft werden. Exit-Code 2."""
+    """The file cannot be checked. Exit code 2."""
 
 
 OO_NS_TEIL = "OmniOutliner"
@@ -33,14 +34,24 @@ _WERT_TAGS = {"checkbox", "text", "entry", "date", "duration", "enum", "number",
 
 def lade(pfad: Path) -> Dokument:
     if not pfad.exists():
-        raise Eingabefehler(f"Datei nicht gefunden: {pfad}")
+        raise Eingabefehler(f"File not found: {pfad}")
     if not pfad.is_file():
-        raise Eingabefehler(f"Der Pfad ist keine Datei: {pfad}")
+        raise Eingabefehler(f"Not a file: {pfad}")
     try:
         daten = pfad.read_bytes()
     except OSError as fehler:
-        raise Eingabefehler(f"Datei kann nicht gelesen werden: {pfad}") from fehler
+        raise Eingabefehler(f"Cannot read file: {pfad}") from fehler
+    if pfad.suffix.casefold() in {".md", ".markdown"}:
+        return _markdown_dokument(daten)
     return lade_bytes(daten)
+
+
+def _markdown_dokument(daten: bytes) -> Dokument:
+    try:
+        text = daten.decode("utf-8-sig")
+    except UnicodeDecodeError as fehler:
+        raise Eingabefehler("The text file is not valid UTF-8.") from fehler
+    return Dokument("markdown", tuple(lese_markdown(text)))
 
 
 def lade_bytes(daten: bytes) -> Dokument:
@@ -50,11 +61,11 @@ def lade_bytes(daten: bytes) -> Dokument:
     if anfang.startswith((b"<", b"\xef\xbb\xbf<")):
         return lese_xml(daten)
     if b"\x00" in daten:
-        raise Eingabefehler("Unbekanntes Dateiformat.")
+        raise Eingabefehler("Unknown file format.")
     try:
         text = daten.decode("utf-8-sig")
     except UnicodeDecodeError as fehler:
-        raise Eingabefehler("Die Textdatei ist nicht gültiges UTF-8.") from fehler
+        raise Eingabefehler("The text file is not valid UTF-8.") from fehler
     return Dokument("text", tuple(lese_text(text)))
 
 
@@ -62,7 +73,7 @@ def lese_ooutline(daten: bytes) -> list[Zeile]:
     try:
         archiv = zipfile.ZipFile(io.BytesIO(daten))
     except zipfile.BadZipFile as fehler:
-        raise Eingabefehler("Die .ooutline-Datei ist kein lesbares Zip-Archiv.") from fehler
+        raise Eingabefehler("The .ooutline file is not a readable zip archive.") from fehler
     with archiv:
         namen = [
             name
@@ -70,13 +81,13 @@ def lese_ooutline(daten: bytes) -> list[Zeile]:
             if name == "contents.xml" or name.endswith("/contents.xml")
         ]
         if not namen:
-            raise Eingabefehler("Die .ooutline-Datei enthält keine contents.xml.")
+            raise Eingabefehler("The .ooutline file contains no contents.xml.")
         namen.sort(key=len)
         xml_bytes = archiv.read(namen[0])
     dokument = lese_xml(xml_bytes)
     if dokument.format != "contents.xml":
         raise Eingabefehler(
-            "Die contents.xml im Archiv ist keine OmniOutliner-Gliederung."
+            "The contents.xml in the archive is not an OmniOutliner outline."
         )
     return list(dokument.zeilen)
 
@@ -85,7 +96,7 @@ def lese_xml(daten: bytes) -> Dokument:
     try:
         wurzel = ET.fromstring(daten)
     except ET.ParseError as fehler:
-        raise Eingabefehler(f"XML ist nicht wohlgeformt: {fehler}") from fehler
+        raise Eingabefehler(f"XML is not well-formed: {fehler}") from fehler
     name = lokal(wurzel.tag)
     if name == "opml":
         return Dokument("opml", tuple(lese_opml(wurzel)))
@@ -93,12 +104,12 @@ def lese_xml(daten: bytes) -> Dokument:
         namensraum = namensraum_von(wurzel.tag)
         if OO_NS_TEIL not in namensraum:
             raise Eingabefehler(
-                "Die Gliederung verwendet keinen OmniOutliner-Namensraum."
+                "The outline does not use an OmniOutliner namespace."
             )
         return Dokument("contents.xml", tuple(lese_outline(wurzel)))
     raise Eingabefehler(
-        f"Unbekanntes XML-Wurzelelement „{name}“. "
-        "Erwartet wird contents.xml (OmniOutliner) oder OPML."
+        f"Unknown XML root element \"{name}\". "
+        "Expected contents.xml (OmniOutliner) or OPML."
     )
 
 
@@ -108,7 +119,7 @@ def lese_outline(wurzel: ET.Element) -> list[Zeile]:
         return lese_flach(wurzel, umgebung)
     if any(lokal(kind.tag) == "root" for kind in wurzel):
         return lese_verschachtelt(wurzel, umgebung)
-    raise Eingabefehler("contents.xml ohne items- oder root-Element.")
+    raise Eingabefehler("contents.xml has no items or root element.")
 
 
 def lese_flach(wurzel: ET.Element, umgebung: StilUmgebung) -> list[Zeile]:
@@ -184,7 +195,7 @@ def lese_verschachtelt(wurzel: ET.Element, umgebung: StilUmgebung) -> list[Zeile
 def lese_opml(wurzel: ET.Element) -> list[Zeile]:
     koerper = next((kind for kind in wurzel if lokal(kind.tag) == "body"), None)
     if koerper is None:
-        raise Eingabefehler("OPML ohne body-Element.")
+        raise Eingabefehler("OPML has no body element.")
     zeilen: list[Zeile] = []
 
     def text_von(element: ET.Element) -> str:
@@ -495,7 +506,7 @@ def baue_baum(knoten: list[_Knoten], umgebung: StilUmgebung | None = None) -> li
             continue
         if knoten_eintrag.kennung in gesehen:
             raise Eingabefehler(
-                f"Doppelte Zeilen-ID „{knoten_eintrag.kennung}“."
+                f"Duplicate row id \"{knoten_eintrag.kennung}\"."
             )
         gesehen[knoten_eintrag.kennung] = knoten_eintrag
 
@@ -532,7 +543,7 @@ def baue_baum(knoten: list[_Knoten], umgebung: StilUmgebung | None = None) -> li
     def gehe(eintrag: _Knoten, ebene: int, pfad: tuple[str, ...], ausgeben: bool) -> None:
         if eintrag.intern in besucht:
             raise Eingabefehler(
-                f"Zyklus in der Gliederung bei der ID „{eintrag.kennung or eintrag.intern}“."
+                f"Cycle in the outline at id \"{eintrag.kennung or eintrag.intern}\"."
             )
         besucht.add(eintrag.intern)
         if ausgeben:

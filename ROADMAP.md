@@ -13,10 +13,10 @@ The longer aim — a complete university workflow with Grok Bot (teaching materi
 
 ## Milestone 2 — 21 December 2026 (v0.2)
 
-- English check messages (`--lang en`), so a clone-and-run is fully in English.
-- Accept Markdown outlines as input, not only OmniOutliner, OPML, and indented text.
-- Publish three anonymized real runs under `docs/evidence/` (input shape, exit codes, no course or personal data).
-- Add tests for `stil_praefix` and `--fundstellen`.
+- English check messages, so a clone-and-run is fully in English. Done: hints, check labels, and CLI help of `oo-formatcheck` are English. `learning-loop` was already English. Check ids are unchanged.
+- Accept Markdown outlines as input, not only OmniOutliner, OPML, and indented text. Done: a `.md` file is detected by extension (`#` headings, nested `-` / `*` / `1.` lists) and `--abschnitt` still selects a heading.
+- Publish three anonymized real runs under `docs/evidence/` (input shape, exit codes, no course or personal data). Still open.
+- Add tests for `stil_praefix` and `--fundstellen`. Still open.
 
 ## Milestone 3 — 4 January 2027 (v1.0)
 

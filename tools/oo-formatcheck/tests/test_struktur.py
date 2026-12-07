@@ -36,7 +36,7 @@ class Beispielreihenfolge(unittest.TestCase):
         z = baum([(1, "Kapitel"), (2, "Beispiel A"), (3, "", *AUDIO), (3, "", *GRAFIK)])
         funde = finde(z, "beispiel_reihenfolge")
         self.assertEqual(len(funde), 1)
-        self.assertIn("Hörbeispiel vor Grafik", funde[0].hinweis)
+        self.assertIn("audio example before graphic", funde[0].hinweis)
 
     def test_richtige_reihenfolge_ohne_hinweis(self):
         z = baum([(1, "K"), (2, "Beispiel A"), (3, "", *GRAFIK), (3, "Hörbeispiel T. 1", *AUDIO), (3, "T. 1–2: x")])

@@ -1,20 +1,20 @@
 == 1. Author bot hands over a module; the checker runs on the copy ==
-Datei: ../../examples/synthetic-run/module.txt
-Format: eingerückter Text
-Ebene-2-Überschriften (3):
+File: ../../examples/synthetic-run/module.txt
+Format: indented text
+Level-2 headings (3):
   - Course: Intro to Chord Progressions › Warm-up
   - Course: Intro to Chord Progressions › Cadences
   - Course: Intro to Chord Progressions › This section explains in a full sentence why the tonic is the most important chord of the key.
-Hinweise (3):
-  1. Buchstabenpräfix  Ebene 3, Zeile 5  Course: Intro to Chord Progressions › Cadences
+Hints (3):
+  1. Letter prefix  level 3, line 5  Course: Intro to Chord Progressions › Cadences
      a) Authentic cadence
-     Überflüssiges Buchstabenpräfix „a)“ am Zeilenanfang. Die Gliederung trägt die Aufzählung schon; das Präfix ist nur ein Hinweis zum Korrekturlesen.
-  2. Buchstabenpräfix  Ebene 3, Zeile 6  Course: Intro to Chord Progressions › Cadences
+     Unnecessary letter prefix "a)" at the start of the line. The outline already carries the list; the prefix is only a proofreading hint.
+  2. Letter prefix  level 3, line 6  Course: Intro to Chord Progressions › Cadences
      b) Plagal cadence
-     Überflüssiges Buchstabenpräfix „b)“ am Zeilenanfang. Die Gliederung trägt die Aufzählung schon; das Präfix ist nur ein Hinweis zum Korrekturlesen.
-  3. Überschrift als Satz  Ebene 2, Zeile 8  Course: Intro to Chord Progressions
+     Unnecessary letter prefix "b)" at the start of the line. The outline already carries the list; the prefix is only a proofreading hint.
+  3. Heading as a sentence  level 2, line 8  Course: Intro to Chord Progressions
      This section explains in a full sentence why the tonic is the most important chord of the key.
-     Überschrift endet mit einem Satzzeichen: wirkt wie ein ganzer Erklärungssatz. Korrektur 02.12.: zusammenfassende, kurze Überschrift, Details in die Unterpunkte.
+     Heading ends with a sentence mark: it reads like a full explanatory sentence. Correction 2 Dec: a short summarizing heading, with the detail in the child rows.
 exit code: 1
 
 == 2. Status of the shared checklist: heading-sentence was corrected twice ==
@@ -43,3 +43,22 @@ exit code: 0
 - #structure-merge [WATCH] last: "Suggest merging units 2 and 3"
 ## Rejected findings: do not repeat
 - #structure-merge: "Suggest merging units 2 and 3" (Teacher keeps them apart on purpose (different audiences))
+
+== 6. The same findings on an invented Markdown outline ==
+File: ../../examples/synthetic-run/module.md
+Format: Markdown
+Level-2 headings (3):
+  - Course: Intro to Chord Progressions › Warm-up
+  - Course: Intro to Chord Progressions › Cadences
+  - Course: Intro to Chord Progressions › This section explains in a full sentence why the tonic is the most important chord of the key.
+Hints (3):
+  1. Letter prefix  level 3, line 9  Course: Intro to Chord Progressions › Cadences
+     a) Authentic cadence
+     Unnecessary letter prefix "a)" at the start of the line. The outline already carries the list; the prefix is only a proofreading hint.
+  2. Letter prefix  level 3, line 10  Course: Intro to Chord Progressions › Cadences
+     b) Plagal cadence
+     Unnecessary letter prefix "b)" at the start of the line. The outline already carries the list; the prefix is only a proofreading hint.
+  3. Heading as a sentence  level 2, line 13  Course: Intro to Chord Progressions
+     This section explains in a full sentence why the tonic is the most important chord of the key.
+     Heading ends with a sentence mark: it reads like a full explanatory sentence. Correction 2 Dec: a short summarizing heading, with the detail in the child rows.
+exit code: 1
