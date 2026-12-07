@@ -56,14 +56,14 @@ Where each of the current checks came from: [`docs/provenance.md`](docs/provenan
 Dates the maintainer has set:
 
 - **11 December 2026** — public repo, synthetic run, tests and CI (v0.1).
-- **21 December 2026** — English check messages and Markdown input are in this tree. Three anonymized real runs are still open (v0.2).
+- **21 December 2026** — English check messages, Markdown input, and three anonymized real runs are in this tree ([`docs/evidence/`](docs/evidence/)) (v0.2).
 - **4 January 2027** — teach-loop as a copyable template, five-step setup (v1.0). Details in [`ROADMAP.md`](ROADMAP.md).
 
 The longer aim is a complete university workflow built with Grok Bot: developing teaching materials, creating assignments and wikis for students, operating Moodle, and reviewing submitted work. **teach-loop is the first piece and already in use.** The later steps are planned, not shipped; this repository does not operate a learning platform or grade students.
 
 ## Honest limits
 
-Check messages and CLI help are in English. Check ids are unchanged, so older checklists still match. Two checks (`stil_praefix`, `--fundstellen`) do not yet have their own tests. The public examples use indented text and Markdown, not a live `.ooutline` file. One teacher uses the live system.
+Check messages and CLI help are in English. Check ids are unchanged, so older checklists still match. Two checks (`stil_praefix`, `--fundstellen`) do not yet have their own tests. The public examples use indented text and Markdown, not a live `.ooutline` file. Three anonymized real runs are in [`docs/evidence/`](docs/evidence/). One teacher uses the live system.
 
 No metrics are claimed beyond that. Nearby jobs (term planning, the learning platform, filing) belong to other single-job bots; see [`context/bot-team.md`](context/bot-team.md).
 
