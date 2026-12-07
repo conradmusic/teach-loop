@@ -18,6 +18,10 @@ bash examples/synthetic-run/run.sh
 
 The walk-through uses invented data only. It shows the checker reporting a letter prefix and a sentence-heading, the shared checklist asking for a permanent check (exit 3), and `learn_loop promote` refusing a check that has no test (exit 4) and accepting one that does.
 
+## Why this exists
+
+I head the music department at EBTC, a private adult-education school in Germany (1,087 enrolled students; about 150 in music in 2026). teach-loop is the first step toward running the department's workflow through Grok Bot (materials, assignments, wikis, Moodle, reviewing work) and, if that test succeeds, the whole school.
+
 ## The idea
 
 The author bot drafts with the teacher and, after an explicit go-ahead, writes approved changes (with a backup). The reviewer bot only reports findings. Both share one checklist. The same kind of issue twice is not another sentence in a prompt: `learn_loop` requires a named check and a test, and it will not record the promotion until the test is there.
