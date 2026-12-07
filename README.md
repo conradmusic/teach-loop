@@ -2,7 +2,7 @@
 
 Two [Grok Bots](https://grok.com) review course and teacher-training materials. Every correction the teacher gives twice becomes a **tested script check**, so the same mistake is not repeated.
 
-Built and run with Grok Bot. Proof post: *(add the public X link here after the post is live).* Maintainer: [conradmusic](https://github.com/conradmusic).
+Built and run with Grok Bot. Proof post: [x.com/RalfConrad/status/2129809178457788922](https://x.com/RalfConrad/status/2129809178457788922) Maintainer: [conradmusic](https://github.com/conradmusic).
 
 This is not a demo. A music teacher in Germany uses the loop on lesson outlines (OmniOutliner, plus MusicXML the teacher exports from a notation app). Real course text, student data, private paths, and the live checklist stay off GitHub.
 
