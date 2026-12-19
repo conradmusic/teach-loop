@@ -1,6 +1,6 @@
 # Run 3: fourth-species counterpoint (suspensions) in a harmony course outline
 
-DRAFT. Anonymised. Not yet reviewed by the author. Nothing here is published.
+DRAFT. Anonymised. Nothing here is published.
 
 **Input:** same real harmony-course outline as run 1 (a copy; original untouched).
 **Command:** `python3 -m oo_formatcheck <copy>.ooutline --abschnitt "<section title>" --json` (v0.2, commit f90f540)

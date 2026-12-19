@@ -63,7 +63,7 @@ The longer aim is a complete university workflow built with Grok Bot: developing
 
 ## Honest limits
 
-Check messages and CLI help are in English. Check ids are unchanged, so older checklists still match. Two checks (`stil_praefix`, `--fundstellen`) do not yet have their own tests. The public examples use indented text and Markdown, not a live `.ooutline` file. Three anonymized real runs are in [`docs/evidence/`](docs/evidence/). One teacher uses the live system.
+Check messages and CLI help are in English. Check ids are unchanged, so older checklists still match. `stil_praefix` and `--fundstellen` have their own tests. The public examples use indented text and Markdown, not a live `.ooutline` file. Three anonymized real runs are in [`docs/evidence/`](docs/evidence/). One teacher uses the live system.
 
 No metrics are claimed beyond that. Nearby jobs (term planning, the learning platform, filing) belong to other single-job bots; see [`context/bot-team.md`](context/bot-team.md).
 
