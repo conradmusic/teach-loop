@@ -69,7 +69,7 @@ def pruefen(
 ) -> Pruefung:
     alle = list(zeilen)
     kinder = _kinder_zahlen(alle)
-    ausgewaehlt, koepfe = _auswahl(alle, abschnitt, abschnitt_id)
+    ausgewaehlt, koepfe, matched_rows = _auswahl(alle, abschnitt, abschnitt_id)
     ueberschriften = tuple(
         Ueberschrift(
             text=einzeilig(zeile.text),
@@ -104,20 +104,32 @@ def pruefen(
                 befunde.append(_befund(zeile, pruefung_id, hinweis, inhalt))
     befunde.extend(_gleiche_bloecke(ausgewaehlt))
     befunde.extend(struktur_befunde(ausgewaehlt))
-    return Pruefung(ebene2=ueberschriften, befunde=tuple(befunde))
+    matched = tuple(
+        Ueberschrift(
+            text=einzeilig(zeile.text),
+            pfad=zeile.pfad,
+            nr=zeile.nr,
+            zeile=zeile.zeile,
+            ebene=zeile.ebene,
+            kennung=zeile.kennung,
+        )
+        for zeile in matched_rows
+    )
+    return Pruefung(ebene2=ueberschriften, befunde=tuple(befunde), matched=matched)
 
 
 def _auswahl(
     zeilen: list[Zeile],
     abschnitt: str | None,
     abschnitt_id: str | None = None,
-) -> tuple[list[Zeile], list[Zeile]]:
+) -> tuple[list[Zeile], list[Zeile], list[Zeile]]:
     """Zeilen im Prüfbereich und die Überschriften der nächsten Ebene darunter.
 
     Ohne Filter sind die Überschriften die absolute Ebene 2. Mit Filter genügt
     ein Teil des Titels in irgendeiner Textspalte oder der Notiz. Eine Zeilen-ID
     trifft genau diese Zeile. Die aufgeführten Überschriften sind dann die
-    direkten Kinder des Treffers.
+    direkten Kinder des Treffers. Der dritte Wert sind die getroffenen
+    Abschnittsköpfe, damit ein loser Titelfilter sichtbar bleibt.
     """
     if abschnitt_id is not None:
         ziel_id = abschnitt_id.strip()
@@ -126,16 +138,18 @@ def _auswahl(
         spannen = _spannen_fuer(zeilen, lambda zeile: zeile.kennung == ziel_id)
         if not spannen:
             raise Eingabefehler(f"Row not found: {abschnitt_id}")
-        return _aus_spannen(zeilen, spannen)
+        ausgewaehlt, koepfe = _aus_spannen(zeilen, spannen)
+        return ausgewaehlt, koepfe, [zeilen[start] for start, _ende in spannen]
     if abschnitt is None:
-        return zeilen, [zeile for zeile in zeilen if zeile.ebene == 2]
+        return zeilen, [zeile for zeile in zeilen if zeile.ebene == 2], []
     ziel = norm(abschnitt)
     if not ziel:
         raise Eingabefehler("The section name is empty.")
     spannen = _spannen_fuer(zeilen, lambda zeile: _passt(zeile, ziel))
     if not spannen:
         raise Eingabefehler(f"Section not found: {abschnitt}")
-    return _aus_spannen(zeilen, spannen)
+    ausgewaehlt, koepfe = _aus_spannen(zeilen, spannen)
+    return ausgewaehlt, koepfe, [zeilen[start] for start, _ende in spannen]
 
 
 def _spannen_fuer(zeilen: list[Zeile], treffer) -> list[tuple[int, int]]:
@@ -373,15 +387,56 @@ def _gleiche_bloecke(zeilen: list[Zeile]) -> list[Befund]:
                 _befund(
                     zeile,
                     "gleiche_bloecke",
-                    (
-                        f"Similar example \"{einzeilig(zeile.text)}\" differs "
-                        f"in outline levels from \"{einzeilig(referenz.text)}\". "
-                        "The wording of the child rows does not count."
-                    ),
+                    _gleiche_hinweis(zeile, referenz, signatur, vorbild),
                     einzeilig(zeile.text),
                 )
             )
     return befunde
+
+
+def _gleiche_hinweis(
+    zeile: Zeile, referenz: Zeile, signatur: tuple[int, ...], vorbild: tuple[int, ...]
+) -> str:
+    """Child count and nesting are named separately. Wording of children does not count."""
+    if _tiefen(signatur) != _tiefen(vorbild):
+        return (
+            f"Similar example \"{einzeilig(zeile.text)}\" differs in nesting levels "
+            f"from \"{einzeilig(referenz.text)}\". "
+            "The wording of the child rows does not count."
+        )
+    if _zaehlung(signatur) != _zaehlung(vorbild):
+        return (
+            f"Similar example \"{einzeilig(zeile.text)}\" has {_zaehltext(signatur)}; "
+            f"\"{einzeilig(referenz.text)}\" has {_zaehltext(vorbild)}. "
+            "The nesting levels match; the child counts do not. "
+            "The wording of the child rows does not count."
+        )
+    return (
+        f"Similar example \"{einzeilig(zeile.text)}\" uses the same nesting levels "
+        f"as \"{einzeilig(referenz.text)}\" in a different order. "
+        "The wording of the child rows does not count."
+    )
+
+
+def _tiefen(signatur: tuple[int, ...]) -> tuple[int, frozenset[int]]:
+    """Max relative depth and the set of relative levels. Empty blocks count as depth 0."""
+    if not signatur:
+        return (0, frozenset())
+    return (max(signatur), frozenset(signatur))
+
+
+def _zaehlung(signatur: tuple[int, ...]) -> tuple[tuple[int, int], ...]:
+    return tuple(sorted((tiefe, signatur.count(tiefe)) for tiefe in set(signatur)))
+
+
+def _zaehltext(signatur: tuple[int, ...]) -> str:
+    teile = []
+    for tiefe, anzahl in _zaehlung(signatur):
+        wort = "child row" if tiefe == 1 and anzahl == 1 else (
+            "child rows" if tiefe == 1 else ("detail row" if anzahl == 1 else "detail rows")
+        )
+        teile.append(f"{anzahl} {wort} at relative level {tiefe}")
+    return ", ".join(teile) if teile else "no child rows"
 
 
 def _leitwort(text: str) -> str:

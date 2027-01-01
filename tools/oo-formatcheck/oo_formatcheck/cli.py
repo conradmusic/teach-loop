@@ -127,6 +127,11 @@ def formatiere(nutzlast: dict, ergebnis: Pruefung) -> str:
         zeilen.append(f"Section: {nutzlast['abschnitt']}")
     if nutzlast.get("abschnitt_id"):
         zeilen.append(f"Section ID: {nutzlast['abschnitt_id']}")
+    if ergebnis.matched:
+        zeilen.append(f"Matched blocks ({len(ergebnis.matched)}):")
+        for kopf in ergebnis.matched:
+            kennung = f"  {kopf.kennung}" if kopf.kennung else ""
+            zeilen.append(f"  - {_ort(kopf.pfad, kopf.text)}{kennung}")
     zeilen.append(f"Level-2 headings ({len(ergebnis.ebene2)}):")
     if ergebnis.ebene2:
         for kopf in ergebnis.ebene2:
@@ -145,7 +150,26 @@ def formatiere(nutzlast: dict, ergebnis: Pruefung) -> str:
             )
             zeilen.append(f"     {befund.text}")
             zeilen.append(f"     {befund.hinweis}")
+        zeilen.extend(_zusammenfassung(ergebnis.befunde))
     return "\n".join(zeilen) + "\n"
+
+
+def _zusammenfassung(befunde: tuple[Befund, ...]) -> list[str]:
+    """Repeated hints grouped by check, so a long list is easier to act on."""
+    gruppen: dict[str, list[Befund]] = {}
+    for befund in befunde:
+        gruppen.setdefault(befund.pruefung, []).append(befund)
+    zeilen = ["Summary:"]
+    for pruefung, gruppe in gruppen.items():
+        label = _LABEL.get(pruefung, pruefung)
+        if pruefung == "stil_praefix":
+            eltern = {befund.pfad for befund in gruppe}
+            zeilen.append(
+                f"  {label}: {len(gruppe)} rows under {len(eltern)} parents"
+            )
+        else:
+            zeilen.append(f"  {label}: {len(gruppe)}")
+    return zeilen
 
 
 def formatiere_fundstellen(nutzlast: dict, funde: tuple[Fundstelle, ...]) -> str:
@@ -221,6 +245,7 @@ def _nutzlast(
         "abschnitt": abschnitt,
         "abschnitt_id": abschnitt_id,
         "ebene2": [_ueberschrift(eintrag) for eintrag in ergebnis.ebene2],
+        "matched": [_ueberschrift(eintrag) for eintrag in ergebnis.matched],
         "befunde": [_befund(eintrag) for eintrag in ergebnis.befunde],
         "anzahl": len(ergebnis.befunde),
     }
