@@ -398,21 +398,45 @@ def _gleiche_hinweis(
     zeile: Zeile, referenz: Zeile, signatur: tuple[int, ...], vorbild: tuple[int, ...]
 ) -> str:
     """Child count and nesting are named separately. Wording of children does not count."""
-    eigene = sum(1 for rel in signatur if rel == 1)
-    andere = sum(1 for rel in vorbild if rel == 1)
-    flach = all(rel == 1 for rel in signatur) and all(rel == 1 for rel in vorbild)
-    if flach and eigene != andere:
+    if _tiefen(signatur) != _tiefen(vorbild):
         return (
-            f"Similar example \"{einzeilig(zeile.text)}\" has {eigene} child rows; "
-            f"\"{einzeilig(referenz.text)}\" has {andere}. "
+            f"Similar example \"{einzeilig(zeile.text)}\" differs in nesting levels "
+            f"from \"{einzeilig(referenz.text)}\". "
+            "The wording of the child rows does not count."
+        )
+    if _zaehlung(signatur) != _zaehlung(vorbild):
+        return (
+            f"Similar example \"{einzeilig(zeile.text)}\" has {_zaehltext(signatur)}; "
+            f"\"{einzeilig(referenz.text)}\" has {_zaehltext(vorbild)}. "
             "The nesting levels match; the child counts do not. "
             "The wording of the child rows does not count."
         )
     return (
-        f"Similar example \"{einzeilig(zeile.text)}\" differs in nesting levels "
-        f"from \"{einzeilig(referenz.text)}\". "
+        f"Similar example \"{einzeilig(zeile.text)}\" uses the same nesting levels "
+        f"as \"{einzeilig(referenz.text)}\" in a different order. "
         "The wording of the child rows does not count."
     )
+
+
+def _tiefen(signatur: tuple[int, ...]) -> tuple[int, frozenset[int]]:
+    """Max relative depth and the set of relative levels. Empty blocks count as depth 0."""
+    if not signatur:
+        return (0, frozenset())
+    return (max(signatur), frozenset(signatur))
+
+
+def _zaehlung(signatur: tuple[int, ...]) -> tuple[tuple[int, int], ...]:
+    return tuple(sorted((tiefe, signatur.count(tiefe)) for tiefe in set(signatur)))
+
+
+def _zaehltext(signatur: tuple[int, ...]) -> str:
+    teile = []
+    for tiefe, anzahl in _zaehlung(signatur):
+        wort = "child row" if tiefe == 1 and anzahl == 1 else (
+            "child rows" if tiefe == 1 else ("detail row" if anzahl == 1 else "detail rows")
+        )
+        teile.append(f"{anzahl} {wort} at relative level {tiefe}")
+    return ", ".join(teile) if teile else "no child rows"
 
 
 def _leitwort(text: str) -> str:

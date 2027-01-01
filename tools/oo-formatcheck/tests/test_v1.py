@@ -76,6 +76,27 @@ class GleicheBloeckeWording(unittest.TestCase):
         self.assertIn("child counts do not", funde[0].hinweis)
         self.assertNotIn("nesting levels from", funde[0].hinweis)
 
+    def test_nested_same_depth_different_count(self):
+        zeilen = baum(
+            [
+                (1, "Course"),
+                (2, "Notenbeispiel Periode"),
+                (3, "a"),
+                (4, "detail"),
+                (2, "Notenbeispiel Satz"),
+                (3, "a"),
+                (4, "detail"),
+                (4, "detail 2"),
+            ]
+        )
+        funde = [b for b in pruefen(zeilen).befunde if b.pruefung == "gleiche_bloecke"]
+        self.assertEqual(len(funde), 1)
+        self.assertEqual(funde[0].text, "Notenbeispiel Satz")
+        self.assertIn("1 detail row at relative level 2", funde[0].hinweis)
+        self.assertIn("2 detail rows at relative level 2", funde[0].hinweis)
+        self.assertIn("child counts do not", funde[0].hinweis)
+        self.assertNotIn("differs in nesting levels", funde[0].hinweis)
+
     def test_nesting_difference_still_names_levels(self):
         zeilen = baum(
             [
