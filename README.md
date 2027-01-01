@@ -57,7 +57,7 @@ Dates the maintainer has set:
 
 - **11 December 2026** — public repo, synthetic run, tests and CI (v0.1).
 - **21 December 2026** — English check messages, Markdown input, and three anonymized real runs are in this tree ([`docs/evidence/`](docs/evidence/)) (v0.2).
-- **4 January 2027** — teach-loop as a copyable template, five-step setup (v1.0). Details in [`ROADMAP.md`](ROADMAP.md).
+- **4 January 2027** — teach-loop as a copyable template, five-step setup (v1.0). Done: [`docs/set-up-your-own-pair.md`](docs/set-up-your-own-pair.md) and [`CHANGELOG.md`](CHANGELOG.md). Details in [`ROADMAP.md`](ROADMAP.md).
 
 The longer aim is a complete university workflow built with Grok Bot: developing teaching materials, creating assignments and wikis for students, operating Moodle, and reviewing submitted work. **teach-loop is the first piece and already in use.** The later steps are planned, not shipped; this repository does not operate a learning platform or grade students.
 
@@ -78,7 +78,8 @@ No metrics are claimed beyond that. Nearby jobs (term planning, the learning pla
 | [`skills/`](skills/build-outline/SKILL.md) | Outline first; curriculum only on an explicit start |
 | [`tools/`](tools/oo-formatcheck/README.md) | Format checker, learning loop, write and citation contracts |
 | [`examples/synthetic-run/`](examples/synthetic-run/run.sh) | Reproducible walk-through with invented data |
-| [`docs/`](docs/provenance.md) | Provenance, setup, design principles |
+| [`docs/`](docs/provenance.md) | Provenance, setup, design principles, anonymized runs |
+| [`CHANGELOG.md`](CHANGELOG.md) | What v1.0 changed |
 | [`ROADMAP.md`](ROADMAP.md) | 30-day plan with dates |
 
 ## Kurz auf Deutsch

@@ -67,3 +67,4 @@ class Ueberschrift:
 class Pruefung:
     ebene2: tuple[Ueberschrift, ...]
     befunde: tuple[Befund, ...]
+    matched: tuple[Ueberschrift, ...] = ()

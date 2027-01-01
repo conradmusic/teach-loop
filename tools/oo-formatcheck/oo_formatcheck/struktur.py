@@ -170,7 +170,7 @@ def _reihenfolge_im_block(
             zeilen[index],
             "beispiel_reihenfolge",
             f"In the example block, {teile}. Model: graphic first, then "
-            "the audio example, then the bar lines (25 Nov, 30 Nov).",
+            "the audio example, then the bar lines.",
         )
     ]
 
@@ -240,7 +240,7 @@ def _ebenen_der_medien(
                         "beispiel_reihenfolge",
                         f"{_NAME[art]} is {tiefe} level(s) under the example heading here; "
                         f"in similar examples beside it, usually {haeufig}. Similar "
-                        "examples should be built the same way (correction 25 Nov).",
+                        "examples should be built the same way.",
                     )
                 )
     return befunde
@@ -324,7 +324,7 @@ def _ueberschrift_satz(
                     zeile,
                     "ueberschrift_satz",
                     f"Heading {grund}: it reads like a full explanatory sentence. "
-                    "Correction 2 Dec: a short summarizing heading, with the detail "
+                    "Use a short summarizing heading, with the detail "
                     "in the child rows.",
                 )
             )
@@ -403,7 +403,7 @@ def _satz_vor_liste(
                                 f"({ende - position + 1} rows in the pattern "
                                 f"\"{muster[position]}\"). Check: make it an introduction "
                                 "or the list heading one level up, a child row, or tie it "
-                                "to the list (correction 3 Dec / 4 Dec).",
+                                "to the list.",
                             )
                         )
             position = ende + 1
@@ -427,8 +427,7 @@ def _satz_semikolon(zeilen: list[Zeile], kinder: list[list[int]]) -> list[Befund
                         zeile,
                         "satz_semikolon",
                         "A semicolon list sits in one row. Prefer a list of child rows "
-                        "instead of a list written as a sentence "
-                        "(correction 23 Nov).",
+                        "instead of a list written as a sentence.",
                     )
                 )
                 break

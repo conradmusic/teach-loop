@@ -34,7 +34,7 @@ def suche(
     abschnitt_id: str | None = None,
 ) -> tuple[Fundstelle, ...]:
     nadeln = _begriffe(begriffe)
-    ausgewaehlt, _koepfe = _auswahl(list(zeilen), abschnitt, abschnitt_id)
+    ausgewaehlt, _koepfe, _matched = _auswahl(list(zeilen), abschnitt, abschnitt_id)
     funde: list[Fundstelle] = []
     for begriff in nadeln:
         muster = re.compile(r"(?<!\w)" + re.escape(begriff), re.IGNORECASE)

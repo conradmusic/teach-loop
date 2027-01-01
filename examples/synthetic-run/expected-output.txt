@@ -14,7 +14,10 @@ Hints (3):
      Unnecessary letter prefix "b)" at the start of the line. The outline already carries the list; the prefix is only a proofreading hint.
   3. Heading as a sentence  level 2, line 8  Course: Intro to Chord Progressions
      This section explains in a full sentence why the tonic is the most important chord of the key.
-     Heading ends with a sentence mark: it reads like a full explanatory sentence. Correction 2 Dec: a short summarizing heading, with the detail in the child rows.
+     Heading ends with a sentence mark: it reads like a full explanatory sentence. Use a short summarizing heading, with the detail in the child rows.
+Summary:
+  Letter prefix: 2
+  Heading as a sentence: 1
 exit code: 1
 
 == 2. Status of the shared checklist: heading-sentence was corrected twice ==
@@ -60,5 +63,8 @@ Hints (3):
      Unnecessary letter prefix "b)" at the start of the line. The outline already carries the list; the prefix is only a proofreading hint.
   3. Heading as a sentence  level 2, line 13  Course: Intro to Chord Progressions
      This section explains in a full sentence why the tonic is the most important chord of the key.
-     Heading ends with a sentence mark: it reads like a full explanatory sentence. Correction 2 Dec: a short summarizing heading, with the detail in the child rows.
+     Heading ends with a sentence mark: it reads like a full explanatory sentence. Use a short summarizing heading, with the detail in the child rows.
+Summary:
+  Letter prefix: 2
+  Heading as a sentence: 1
 exit code: 1

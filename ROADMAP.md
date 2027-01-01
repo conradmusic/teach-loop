@@ -20,8 +20,9 @@ The longer aim — a complete university workflow with Grok Bot (teaching materi
 
 ## Milestone 3 — 4 January 2027 (v1.0)
 
-- Finish the copyable template: outline first, independent reviewer, shared checklist, "same issue twice becomes a tested check," five-step setup in `docs/set-up-your-own-pair.md`.
-- Describe how MusicXML fits in (the bot reads and writes the file; the teacher stays in the notation app) without shipping scores.
-- Keep the private course documents and the live checklist where they are.
+- Finish the copyable template: outline first, independent reviewer, shared checklist, "same issue twice becomes a tested check," five-step setup in `docs/set-up-your-own-pair.md`. Done. The bot, rule, and checklist templates match that setup.
+- Describe how MusicXML fits in (the bot reads and writes the file; the teacher stays in the notation app) without shipping scores. Done, in the setup guide and the templates.
+- Keep the private course documents and the live checklist where they are. Done: they are not in this repository.
+- From the evidence runs, where the change was small: the section filter reports every matched block, `gleiche_bloecke` distinguishes child counts from nesting levels, and the text report groups repeated hints. Check messages no longer carry project-specific dates.
 
 Done means the public repo is honest, repeatable, and free of personal or course-private data — not that a new product has been built.

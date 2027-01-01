@@ -15,7 +15,7 @@ python3 -m oo_formatcheck path/to/file.ooutline --json
 python3 -m oo_formatcheck path/to/file.ooutline --fundstellen TERM [TERM ...]
 ```
 
-`--abschnitt` limits the run to one heading and its children (a fragment of the title is enough; case does not matter). `--abschnitt-id` selects a line by its OmniOutliner id. Use one of these on the section just edited, otherwise the checker will also report older, unrelated issues.
+`--abschnitt` limits the run to one heading and its children (a fragment of the title is enough; case does not matter). The report lists every block the filter matched, because a loose fragment can match more than one heading. `--abschnitt-id` selects a line by its OmniOutliner id and is the safer choice for one known block. Use one of these on the section just edited, otherwise the checker will also report older, unrelated issues. The text report ends with a summary that groups repeated hints by check.
 
 ## Term search
 
